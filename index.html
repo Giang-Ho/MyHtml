@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tra kcal món Việt</title>
+<meta name="claude:search" content="Bảng tra calo (kcal) món ăn, thực phẩm tươi và đồ uống Việt Nam trên điện thoại. Chọn món, nhập số gam để xem tổng kcal, ghim món hay ăn, tự ghép tô bún, phở, hủ tiếu.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f4;--card:#fff;--ink:#13261d;--mute:#5b6e64;--line:#dbe6df;--leaf:#14633f;--on:#fff;--chili:#c8321e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1813;--card:#16241d;--ink:#e8f2ec;--mute:#9bb0a4;--line:#2a3d33;--leaf:#1d7a50;--on:#fff;--chili:#ff7a63;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1813;--card:#16241d;--ink:#e8f2ec;--mute:#9bb0a4;--line:#2a3d33;--leaf:#1d7a50;--on:#fff;--chili:#ff7a63;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Be Vietnam Pro',system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--leaf);z-index:10}
+main{max-width:640px;margin:auto;padding:0 12px 40px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--leaf);color:var(--on);margin:0 -12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+#total{font-size:2.3rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+h2{font-size:1rem;margin:18px 0 8px}
+table{width:100%;border-collapse:collapse;background:var(--card);table-layout:fixed}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+th{font-size:.75rem;color:var(--mute)}
+small{display:block;color:var(--mute)}
+.g{width:66px}.k{width:52px;text-align:right;font-weight:600}.b{width:40px;text-align:center}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}
+input[type=number]{width:100%;padding:7px 4px;text-align:right}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--chili);outline-offset:1px}
+.pri{background:var(--leaf);color:var(--on);border-color:var(--leaf);font-weight:600}
+.ic{padding:6px 0;width:34px}
+.pin{border:0;filter:grayscale(1);opacity:.35}.pin.on{filter:none;opacity:1}
+header button{background:transparent;color:var(--on);border-color:#ffffff66;font-size:14px}
+nav{display:flex;gap:8px;margin-top:14px}nav button{flex:1;font-weight:600}
+nav .on{border-color:var(--chili);color:var(--chili)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.row{display:grid;grid-template-columns:1fr 82px;gap:8px;margin-bottom:8px}
+label{font-weight:600;font-size:.85rem;display:block;margin-bottom:4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><div>Tổng đã nhập</div><div id="total">0 kcal</div></div>
+  <button id="clear">Xóa hết</button>
+</header>
+
+<h2>Món đã nhập</h2>
+<table><thead><tr><th>Món</th><th class="g">g / ml</th><th class="k">kcal</th><th class="b"></th></tr></thead><tbody id="picked"></tbody></table>
+
+<nav><button id="t1" class="on">Danh sách món</button><button id="t2">Ghép tô bún, phở</button></nav>
+
+<section id="list">
+  <div class="filters"><input id="q" type="search" placeholder="Tìm món (vd: com tam)" aria-label="Tìm món"><select id="cat" aria-label="Nhóm món"></select></div>
+  <table><thead><tr><th class="b">Ghim</th><th>Món (kcal/100g)</th><th class="g">g / ml</th><th class="k">kcal</th><th class="b">Thêm</th></tr></thead><tbody id="foods"></tbody></table>
+</section>
+
+<section id="bowl" hidden>
+  <div class="box">
+    <label for="dish">Loại tô</label><select id="dish" style="width:100%;margin-bottom:8px"></select>
+    <label>Sợi (khối lượng đã trụng)</label><div class="row"><select id="noodle"></select><input id="ng" type="number" inputmode="numeric" min="0" aria-label="Gam sợi"></div>
+    <label>Thịt và đồ ăn kèm (gam)</label><div id="tops"></div>
+    <button id="more">Thêm loại thịt, topping</button>
+    <label style="margin-top:10px">Nước dùng</label>
+    <select id="broth" style="width:100%"><option value="1">Húp hết nước</option><option value="0.5" selected>Húp một nửa</option><option value="0.15">Gần như không húp</option></select>
+    <p>Tô này: <strong id="bk"></strong></p>
+    <button class="pri" id="addBowl" style="width:100%">Thêm tô vào tổng</button>
+  </div>
+</section>
+<p><small>Số liệu là ước tính trung bình, chưa đối chiếu từng món với bảng thành phần chính thức. Calo thực tế thay đổi theo công thức, dầu mỡ, đường của từng quán.</small></p>
+</main>
+<script>
+const CATS={
+"Cơm, món mặn":"Cơm trắng,130,200;Cơm gạo lứt,123,200;Cơm tấm (chỉ cơm),140,220;Cơm chiên Dương Châu,185,300;Xôi trắng,235,150;Xôi mặn,240,200;Sườn nướng,290,100;Bì heo trộn thính,220,40;Chả trứng hấp,210,60;Thịt kho trứng,230,150;Cá kho,170,100;Gà chiên,270,120;Gà kho gừng,200,120;Đậu hũ sốt cà,120,150;Trứng chiên,200,70;Rau muống xào tỏi,90,150;Canh chua cá,45,300;Canh rau nấu thịt,35,300;Cháo trắng,50,400;Cháo lòng,75,400",
+"Ăn vặt, bánh":"Bánh mì không,270,80;Bánh mì thịt,250,200;Bánh bao nhân thịt,230,130;Bánh cuốn nhân thịt,150,250;Bánh xèo,220,200;Bánh khọt,230,150;Gỏi cuốn tôm thịt,135,80;Chả giò chiên,300,40;Bánh tráng trộn,310,100;Bánh chưng,200,200;Bánh giò,160,150;Bánh flan,145,80;Chè đậu,120,250;Sữa chua có đường,100,100;Khoai tây chiên,312,100;Đậu phộng rang,590,30",
+"Thịt, cá, trứng tươi":"Ức gà bỏ da,110,100;Đùi gà bỏ da,120,100;Thịt heo nạc,140,100;Ba chỉ heo,450,100;Sườn heo,250,100;Thịt bò nạc,130,100;Cá lóc,97,100;Cá basa,120,100;Cá hồi,208,100;Cá thu,165,100;Tôm,90,100;Mực,85,100;Trứng gà (1 quả ≈ 55g),150,55;Trứng vịt,185,65;Đậu hũ trắng,95,100",
+"Rau củ":"Rau muống,23,100;Cải ngọt,17,100;Bắp cải,29,100;Xà lách,15,50;Dưa leo,16,100;Cà chua,20,100;Cà rốt,39,100;Bí đỏ,27,100;Bí xanh,12,100;Khổ qua,16,100;Bông cải xanh,34,100;Giá đỗ,30,50;Đậu que,31,100;Nấm rơm,35,100;Khoai lang,119,150;Khoai tây,92,150;Bắp (ngô) luộc,110,150",
+"Trái cây (phần ăn được)":"Chuối,97,100;Táo,52,180;Cam,43,150;Bưởi,38,200;Xoài chín,65,200;Đu đủ,36,200;Dưa hấu,30,250;Thanh long,50,200;Ổi,45,200;Mít,95,100;Sầu riêng,147,100;Nhãn,60,100;Vải,66,100;Chôm chôm,75,100;Nho,69,100;Thơm (dứa),50,150;Bơ,160,100;Măng cụt,73,100;Sapoche,83,100",
+"Cà phê, trà sữa":"Cà phê đen không đường,2,200;Cà phê đen có đường,40,150;Cà phê sữa đá,90,180;Bạc xỉu,85,250;Latte không đường,45,350;Trà sữa trân châu,90,500;Trà sữa ít đường không topping,50,500;Matcha latte có đường,80,400;Trân châu đen (topping),190,50;Trà đào có đường,45,500;Trà tắc có đường,40,500;Trà đá không đường,0,300",
+"Nước uống khác":"Nước ngọt có ga có đường (cola),42,330;Nước ngọt không đường (zero),0,330;Trà xanh đóng chai có đường,33,450;Trà đóng chai không đường,0,450;Nước tăng lực,47,250;Nước mía,70,350;Nước cam vắt có đường,60,300;Nước dừa tươi,20,300;Sinh tố bơ,130,350;Sữa tươi có đường,75,180;Sữa tươi không đường,62,180;Sữa đậu nành có đường,55,300;Sữa đậu nành không đường,35,300;Bia,43,330;Nước lọc,0,300"};
+const FOODS=Object.entries(CATS).flatMap(([c,s])=>s.split(';').map(x=>{const[n,k,g]=x.split(',');return{c,n,k:+k,g:+g}}));
+const NOODLE={"Bánh phở":143,"Bún tươi":110,"Hủ tiếu":135,"Mì trứng":138,"Bánh canh":130,"Miến đã nấu":90,"Nui luộc":150,"Mì gói (vắt khô)":450};
+const TOP={"Bò tái":150,"Bò nạm":230,"Gân bò":150,"Bò viên":200,"Gà ta còn da":230,"Ức gà":165,"Giò heo":250,"Nạc heo luộc":200,"Ba chỉ luộc":380,"Thịt nướng":260,"Xá xíu":290,"Chả lụa":230,"Chả cua / mọc":200,"Chả cá":170,"Cá chiên":200,"Riêu cua":100,"Huyết":45,"Tôm":100,"Mực":90,"Trứng cút":158,"Đậu hũ chiên":190,"Chả giò":300,"Quẩy":420,"Rau và giá":22,"Hành phi":500,"Sa tế, dầu mỡ":750,"Đậu phộng":590,"Nước mắm pha":50};
+// tên: [sợi, gam sợi, kcal nước cả tô, đồ ăn kèm]
+const DISH={"Phở bò":["Bánh phở",200,150,"Bò tái:50,Bò nạm:40,Rau và giá:50"],"Phở gà":["Bánh phở",200,120,"Gà ta còn da:80,Rau và giá:40"],"Bún bò Huế":["Bún tươi",220,200,"Bò nạm:40,Giò heo:60,Chả cua / mọc:30,Rau và giá:60"],"Bún riêu":["Bún tươi",200,130,"Riêu cua:60,Đậu hũ chiên:40,Huyết:40,Rau và giá:60"],"Bún mọc":["Bún tươi",200,130,"Chả cua / mọc:70,Rau và giá:50"],"Bún cá":["Bún tươi",200,100,"Chả cá:70,Rau và giá:60"],"Hủ tiếu Nam Vang":["Hủ tiếu",180,120,"Nạc heo luộc:40,Tôm:30,Trứng cút:20,Rau và giá:40"],"Mì xá xíu":["Mì trứng",150,120,"Xá xíu:60,Rau và giá:40"],"Bánh canh giò heo":["Bánh canh",250,180,"Giò heo:90"],"Miến gà":["Miến đã nấu",200,90,"Gà ta còn da:70,Rau và giá:30"],"Bún thịt nướng (khô)":["Bún tươi",200,0,"Thịt nướng:80,Chả giò:40,Rau và giá:80,Đậu phộng:10,Nước mắm pha:50"],"Tô tự chọn":["Bún tươi",200,120,"Nạc heo luộc:60"]};
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let pins=load('kc-pins',[]),picked=load('kc-picked',[]),grams={};
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
+const kc=(k,g)=>Math.round(k*(Math.max(0,+g)||0)/100);
+const val=p=>p.bowl?p.kcal:kc(p.k,p.g);
+
+function total(){$('total').textContent=picked.reduce((s,p)=>s+val(p),0).toLocaleString('vi-VN')+' kcal';save('kc-picked',picked)}
+function renderPicked(){
+  $('picked').innerHTML=picked.map((p,i)=>`<tr><td>${p.n}${p.bowl?`<small>${p.note}</small>`:''}</td><td class="g">${p.bowl?'1 tô':`<input type="number" inputmode="numeric" min="0" value="${p.g}" data-i="${i}" aria-label="Gam ${p.n}">`}</td><td class="k" id="p${i}">${val(p)}</td><td class="b"><button class="ic" data-del="${i}" aria-label="Xóa ${p.n}">✕</button></td></tr>`).join('')||'<tr><td colspan="4"><small>Chưa có món. Chọn gam ở danh sách bên dưới rồi bấm +.</small></td></tr>';
+  total();
+}
+function renderFoods(){
+  const q=plain($('q').value.trim()),c=$('cat').value;
+  const a=FOODS.map((f,i)=>[f,i]).filter(([f])=>(!q||plain(f.n).includes(q))&&(c==='Tất cả'||(c==='Đã ghim'?pins.includes(f.n):f.c===c))).sort((x,y)=>pins.includes(y[0].n)-pins.includes(x[0].n));
+  $('foods').innerHTML=a.map(([f,i])=>{const g=grams[i]??f.g,on=pins.includes(f.n);return`<tr><td class="b"><button class="ic pin ${on?'on':''}" data-pin="${i}" aria-pressed="${on}" aria-label="Ghim ${f.n}">📌</button></td><td>${f.n}<small>${f.k} kcal</small></td><td class="g"><input type="number" inputmode="numeric" min="0" value="${g}" data-f="${i}" aria-label="Gam ${f.n}"></td><td class="k" id="f${i}">${kc(f.k,g)}</td><td class="b"><button class="ic pri" data-add="${i}" aria-label="Thêm ${f.n}">+</button></td></tr>`}).join('')||'<tr><td colspan="5"><small>Không có món phù hợp. Thử từ khóa khác hoặc chọn nhóm "Tất cả".</small></td></tr>';
+}
+function topRow(n,g){
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML=`<select aria-label="Loại">${opts(Object.keys(TOP))}</select><input type="number" inputmode="numeric" min="0" value="${g}" aria-label="Gam">`;
+  d.firstChild.value=n;$('tops').append(d);
+}
+function setDish(){
+  const[n,g,,t]=DISH[$('dish').value];$('noodle').value=n;$('ng').value=g;$('tops').innerHTML='';
+  t.split(",").forEach(x=>{const[a,b]=x.split(':');topRow(a,b)});bowlCalc();
+}
+function bowlCalc(){
+  let s=kc(NOODLE[$('noodle').value],$('ng').value),note=[`${$('noodle').value} ${+$('ng').value}g`];
+  for(const r of $('tops').children){const[n,g]=[r.children[0].value,+r.children[1].value];if(g>0){s+=kc(TOP[n],g);note.push(`${n} ${g}g`)}}
+  s+=Math.round(DISH[$('dish').value][2]*$('broth').value);
+  $('bk').textContent=s+' kcal';return{bowl:1,n:$('dish').value,kcal:s,note:note.join('; ')};
+}
+$('cat').innerHTML=opts(['Tất cả','Đã ghim',...Object.keys(CATS)]);
+$('dish').innerHTML=opts(Object.keys(DISH));
+$('noodle').innerHTML=opts(Object.keys(NOODLE));
+$('q').oninput=$('cat').onchange=renderFoods;
+$('dish').onchange=setDish;
+$('bowl').oninput=bowlCalc;
+$('more').onclick=()=>{topRow('Bò viên',30);bowlCalc()};
+$('addBowl').onclick=e=>{picked.push(bowlCalc());renderPicked();e.target.textContent='Đã thêm vào tổng ✓';setTimeout(()=>e.target.textContent='Thêm tô vào tổng',1200)};
+$('foods').oninput=e=>{const i=e.target.dataset.f;if(i==null)return;grams[i]=e.target.value;$('f'+i).textContent=kc(FOODS[i].k,grams[i])};
+$('foods').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pin!=null){const n=FOODS[b.dataset.pin].n;pins=pins.includes(n)?pins.filter(x=>x!==n):[...pins,n];save('kc-pins',pins);renderFoods()}
+  else{const i=b.dataset.add,f=FOODS[i],g=+(grams[i]??f.g);if(g>0){picked.push({n:f.n,k:f.k,g});renderPicked();b.textContent='✓';setTimeout(()=>b.textContent='+',900)}}
+};
+$('picked').oninput=e=>{const i=e.target.dataset.i;if(i==null)return;picked[i].g=e.target.value;$('p'+i).textContent=val(picked[i]);total()};
+$('picked').onclick=e=>{const b=e.target.closest('[data-del]');if(b){picked.splice(b.dataset.del,1);renderPicked()}};
+let armed;
+$('clear').onclick=e=>{const b=e.target;if(armed){picked=[];renderPicked();clearTimeout(armed);armed=0;b.textContent='Xóa hết'}else{b.textContent='Bấm lần nữa';armed=setTimeout(()=>{armed=0;b.textContent='Xóa hết'},2500)}};
+const tab=n=>{$('list').hidden=n;$('bowl').hidden=!n;$('t1').classList.toggle('on',!n);$('t2').classList.toggle('on',!!n)};
+$('t1').onclick=()=>tab(0);$('t2').onclick=()=>tab(1);
+renderPicked();renderFoods();setDish();
+</script>
+</body>
+</html>
